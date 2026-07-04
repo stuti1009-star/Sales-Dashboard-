@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sales & Revenue Analysis Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">⬡</span>
+    <span class="logo-text">SalesPulse</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#overview"   class="nav-link active" data-section="overview">   <span class="nav-icon">◈</span> Overview   </a>
+    <a href="#products"   class="nav-link"         data-section="products">   <span class="nav-icon">◉</span> Products   </a>
+    <a href="#trends"     class="nav-link"         data-section="trends">     <span class="nav-icon">◫</span> Trends     </a>
+    <a href="#breakdown"  class="nav-link"         data-section="breakdown">  <span class="nav-icon">◪</span> Breakdown  </a>
+  </nav>
+  <div class="sidebar-footer">v1.0 · 2024</div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title">Sales & Revenue <span class="accent">Analysis</span></h1>
+      <p class="page-sub">Interactive dashboard · Real-time KPI tracking</p>
+    </div>
+    <div class="topbar-right">
+      <!-- Import CSV -->
+      <label class="btn btn-outline" title="Import CSV or Excel">
+        <span>⬆ Import Data</span>
+        <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" hidden />
+      </label>
+      <button class="btn btn-outline" id="loadSampleBtn">Load Sample</button>
+      <!-- Period filter -->
+      <select id="periodFilter" class="select-pill">
+        <option value="all">All Time</option>
+        <option value="q1">Q1</option>
+        <option value="q2">Q2</option>
+        <option value="q3">Q3</option>
+        <option value="q4">Q4</option>
+      </select>
+      <!-- Category filter -->
+      <select id="categoryFilter" class="select-pill">
+        <option value="all">All Categories</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- KPI STRIP -->
+  <section class="kpi-strip" id="overview">
+    <div class="kpi-card" id="kpi-revenue">
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-value" id="val-revenue">—</div>
+      <div class="kpi-delta" id="delta-revenue"></div>
+    </div>
+    <div class="kpi-card" id="kpi-orders">
+      <div class="kpi-label">Total Orders</div>
+      <div class="kpi-value" id="val-orders">—</div>
+      <div class="kpi-delta" id="delta-orders"></div>
+    </div>
+    <div class="kpi-card" id="kpi-aov">
+      <div class="kpi-label">Avg. Order Value</div>
+      <div class="kpi-value" id="val-aov">—</div>
+      <div class="kpi-delta" id="delta-aov"></div>
+    </div>
+    <div class="kpi-card" id="kpi-top">
+      <div class="kpi-label">Top Product</div>
+      <div class="kpi-value kpi-value--sm" id="val-top">—</div>
+      <div class="kpi-delta" id="delta-top"></div>
+    </div>
+  </section>
+
+  <!-- CHARTS ROW 1 -->
+  <section class="charts-row" id="trends">
+    <div class="chart-card chart-card--wide">
+      <div class="chart-header">
+        <h2 class="chart-title">Revenue Trend</h2>
+        <div class="chart-controls">
+          <button class="toggle-btn active" data-chart="line">Line</button>
+          <button class="toggle-btn" data-chart="bar">Bar</button>
+        </div>
+      </div>
+      <canvas id="trendChart" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header"><h2 class="chart-title">Sales by Category</h2></div>
+      <canvas id="categoryChart" height="220"></canvas>
+    </div>
+  </section>
+
+  <!-- CHARTS ROW 2 -->
+  <section class="charts-row" id="products">
+    <div class="chart-card">
+      <div class="chart-header"><h2 class="chart-title">Top 5 Products</h2></div>
+      <canvas id="productChart" height="220"></canvas>
+    </div>
+    <div class="chart-card chart-card--wide">
+      <div class="chart-header"><h2 class="chart-title">Monthly Profit vs Revenue</h2></div>
+      <canvas id="profitChart" height="220"></canvas>
+    </div>
+  </section>
+
+  <!-- DATA TABLE -->
+  <section class="table-section" id="breakdown">
+    <div class="table-header">
+      <h2 class="chart-title">Transaction Breakdown</h2>
+      <div class="table-controls">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search product, region…" />
+        <button class="btn btn-outline btn-sm" id="exportCsvBtn">⬇ Export CSV</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="dataTable">
+        <thead>
+          <tr>
+            <th data-col="month"    class="sortable">Month <span class="sort-arrow">↕</span></th>
+            <th data-col="product"  class="sortable">Product <span class="sort-arrow">↕</span></th>
+            <th data-col="category" class="sortable">Category <span class="sort-arrow">↕</span></th>
+            <th data-col="region"   class="sortable">Region <span class="sort-arrow">↕</span></th>
+            <th data-col="orders"   class="sortable">Orders <span class="sort-arrow">↕</span></th>
+            <th data-col="revenue"  class="sortable">Revenue <span class="sort-arrow">↕</span></th>
+            <th data-col="profit"   class="sortable">Profit <span class="sort-arrow">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="table-footer">
+      <span id="rowCount">0 rows</span>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </section>
+
+  <!-- EMPTY STATE -->
+  <div class="empty-state" id="emptyState">
+    <div class="empty-icon">◈</div>
+    <h2>No data loaded yet</h2>
+    <p>Import a CSV / Excel file or load the built-in sample dataset to get started.</p>
+    <div class="empty-actions">
+      <label class="btn btn-primary">
+        ⬆ Import File
+        <input type="file" accept=".csv,.xlsx,.xls" hidden id="fileInputEmpty" />
+      </label>
+      <button class="btn btn-outline" id="loadSampleBtn2">Load Sample Data</button>
+    </div>
+  </div>
+
+</main>
+
+<script src="data/sample.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
