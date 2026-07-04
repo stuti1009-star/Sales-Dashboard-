@@ -1,12 +1,6 @@
 __pycache__/
-*.py[cod]
-*.egg-info/
-dist/
-build/
-.env
+*.pyc
+.ipynb_checkpoints/
 .venv/
 venv/
-.ipynb_checkpoints/
-*.DS_Store
-outputs/*.png
-outputs/*.csv
+.DS_Store

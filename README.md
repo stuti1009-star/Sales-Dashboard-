@@ -1,131 +1,105 @@
-# 🛍️ Customer Segmentation Project
+# Predictive Analytics Using Historical Data
 
-> Segment customers based on behaviour and demographics using KMeans clustering (scikit-learn).
+Build a predictive model to forecast future trends from historical time-series data.
 
-![Python](https://img.shields.io/badge/Python-3.9%2B-blue?logo=python)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange)
-![License](https://img.shields.io/badge/License-MIT-green)
+This project walks through a complete, runnable predictive-analytics pipeline:
+cleaning historical data, engineering features, training both a **regression**
+model and a **time-series** model, evaluating accuracy, and visualizing
+predictions — including a 30-day future forecast.
 
----
+## Key Features
 
-## 📌 Project Overview
+- Regression modeling (Linear Regression & Random Forest) using time-based and lag features
+- Time-series forecasting with a from-scratch, dependency-light **Holt-Winters (triple exponential smoothing)** model that captures trend + weekly seasonality
+- Data cleaning & preprocessing: deduplication, missing-value interpolation, feature engineering (lags, rolling means, calendar features)
+- Model evaluation with MAE, RMSE, and R²
+- Visualizations: actual vs. predicted charts, model comparison bar chart, and a future forecast with confidence intervals
 
-This project segments customers into distinct groups using **unsupervised machine learning (KMeans)**. Insights from segmentation help businesses tailor marketing strategies, improve retention, and personalise offers.
+## Expected Outcome
 
-**Key capabilities:**
-- Automated optimal cluster detection (Elbow + Silhouette methods)
-- Interactive Jupyter Notebook for full EDA → modelling → visualisation
-- Standalone Python script for quick pipeline execution
-- Rich visual outputs saved to `outputs/`
+Hands-on practice with predictive modeling, trend analysis, and data-driven
+forecasting — the same workflow used for sales forecasting, demand planning,
+and other business time-series problems.
 
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```
-customer-segmentation/
+predictive-analytics-project/
 ├── data/
-│   └── customers.csv              # Generated dataset (500 customers)
-├── notebooks/
-│   └── Customer_Segmentation_Analysis.ipynb   # Full interactive notebook
+│   └── historical_data.csv       # Synthetic daily time-series (auto-generated on first run)
 ├── src/
-│   ├── generate_data.py           # Synthetic data generator
-│   └── segmentation.py            # Full ML pipeline
-├── outputs/                       # Auto-created: charts + CSVs
-├── docs/
-│   └── project_report.md          # Detailed write-up
+│   ├── generate_data.py          # Synthetic data generator (trend + seasonality + noise)
+│   ├── preprocessing.py          # Cleaning, feature engineering, train/test split
+│   ├── regression_model.py       # Linear Regression & Random Forest models
+│   ├── timeseries_model.py       # Custom Holt-Winters forecaster
+│   └── visualize.py              # Plotting helpers (saved to outputs/)
+├── outputs/                      # Generated charts (created after running main.py)
+├── main.py                       # End-to-end pipeline entry point
 ├── requirements.txt
 └── README.md
 ```
 
----
+## Getting Started
 
-## 🚀 Quick Start
+### 1. Clone and set up
 
-### 1. Clone & install dependencies
 ```bash
-git clone https://github.com/<your-username>/customer-segmentation.git
-cd customer-segmentation
+git clone https://github.com/<your-username>/predictive-analytics-project.git
+cd predictive-analytics-project
+python3 -m venv venv
+source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Generate the dataset
+### 2. Run the pipeline
+
 ```bash
-python src/generate_data.py
+python main.py
 ```
 
-### 3. Run the full segmentation pipeline
-```bash
-python src/segmentation.py
-```
+This will:
+1. Generate a synthetic historical dataset (if `data/historical_data.csv` doesn't already exist)
+2. Clean the data and engineer features
+3. Train Linear Regression, Random Forest, and Holt-Winters models
+4. Print an evaluation table (MAE / RMSE / R²) to the console
+5. Save all charts to `outputs/`
 
-### 4. Or explore interactively
-```bash
-jupyter notebook notebooks/Customer_Segmentation_Analysis.ipynb
-```
+### 3. Use your own data
 
----
+Replace `data/historical_data.csv` with your own dataset. It just needs two columns:
 
-## 📊 Features Used
+| date       | value |
+|------------|-------|
+| 2024-01-01 | 102.3 |
+| 2024-01-02 | 98.7  |
 
-| Feature | Description |
-|---|---|
-| `age` | Customer age |
-| `annual_income` | Yearly income ($) |
-| `annual_spending` | Yearly spending ($) |
-| `visit_frequency` | Store/site visits per year |
-| `online_purchases` | Online orders per year |
-| `loyalty_years` | Years as a customer |
+Then re-run `python main.py`.
 
----
+## Sample Output
 
-## 🔍 Methodology
+**Model comparison (MAE / RMSE):**
 
-1. **Data Generation** — Synthetic dataset with realistic distributions
-2. **Preprocessing** — StandardScaler normalisation
-3. **Optimal k** — Elbow method (inertia) + Silhouette score
-4. **KMeans Clustering** — `sklearn.cluster.KMeans`
-5. **PCA** — 2D projection for visual inspection
-6. **Segment Profiling** — Mean feature values per cluster
-7. **Export** — Segmented CSV + summary table
+![Model comparison](outputs/model_comparison.png)
 
----
+**30-day future forecast:**
 
-## 📈 Output Visualisations
+![Future forecast](outputs/future_forecast.png)
 
-| File | Description |
-|---|---|
-| `outputs/optimal_k.png` | Elbow + Silhouette curves |
-| `outputs/pca_clusters.png` | 2D PCA scatter plot |
-| `outputs/income_vs_spending.png` | Spending pattern by segment |
-| `outputs/feature_comparison.png` | Normalised feature bar chart |
-| `outputs/segment_distribution.png` | Pie chart of segment sizes |
-| `outputs/customers_segmented.csv` | Full dataset with segment labels |
-| `outputs/segment_summary.csv` | Mean stats per segment |
+## Models Used
 
----
+| Model | Type | Notes |
+|---|---|---|
+| Linear Regression | Regression | Baseline using time index, calendar, and lag features |
+| Random Forest | Regression | Captures non-linear patterns in the same features |
+| Holt-Winters | Time-series | Additive trend + weekly seasonality, implemented from scratch with numpy/pandas |
 
-## 🧑‍💼 Segment Profiles (Example)
+## Tech Stack
 
-| Segment | Income | Spending | Visits | Loyalty |
-|---|---|---|---|---|
-| Loyal High-Spenders | High | High | Frequent | Long |
-| Budget Shoppers | Low | Low | Occasional | Short |
-| Young Explorers | Medium | Medium | Frequent | Short |
-| Occasional Buyers | Medium | Low | Rare | Medium |
+- Python 3.9+
+- pandas, numpy
+- scikit-learn (regression models & metrics)
+- matplotlib (visualization)
 
----
+## License
 
-## 🛠️ Tech Stack
-
-- **Python 3.9+**
-- **scikit-learn** — KMeans, PCA, StandardScaler, silhouette_score
-- **pandas / numpy** — Data manipulation
-- **matplotlib / seaborn** — Visualisation
-- **Jupyter Notebook** — Interactive analysis
-
----
-
-## 📄 License
-
-MIT — free to use, modify, and distribute.
+MIT — feel free to use this as a template for your own forecasting projects.
