@@ -1,105 +1,128 @@
-# Predictive Analytics Using Historical Data
+# 📊 Data Cleaning & Reporting Automation
 
-Build a predictive model to forecast future trends from historical time-series data.
-
-This project walks through a complete, runnable predictive-analytics pipeline:
-cleaning historical data, engineering features, training both a **regression**
-model and a **time-series** model, evaluating accuracy, and visualizing
-predictions — including a 30-day future forecast.
+Automate data cleaning and reporting workflows using Python. This project takes a messy, real-world-style dataset — with missing values, duplicate rows, and inconsistent formatting — and turns it into a clean dataset plus an automated HTML report with visual summaries.
 
 ## Key Features
 
-- Regression modeling (Linear Regression & Random Forest) using time-based and lag features
-- Time-series forecasting with a from-scratch, dependency-light **Holt-Winters (triple exponential smoothing)** model that captures trend + weekly seasonality
-- Data cleaning & preprocessing: deduplication, missing-value interpolation, feature engineering (lags, rolling means, calendar features)
-- Model evaluation with MAE, RMSE, and R²
-- Visualizations: actual vs. predicted charts, model comparison bar chart, and a future forecast with confidence intervals
+- **Automated cleaning pipeline** (Python/pandas): strips whitespace, standardizes text casing, parses mixed date formats, removes duplicates, and imputes missing values using sensible per-column strategies (median for numeric, mode for categorical).
+- **Handles messy real-world issues**: missing values, duplicate rows, inconsistent categorical labels (`"south"` vs `"SOUTH"` vs `"South "`), mixed date formats (`YYYY-MM-DD`, `DD/MM/YYYY`, `DD-Mon-YYYY`, etc.), and non-numeric junk in numeric columns.
+- **Automated reporting**: generates a self-contained HTML report (`outputs/report.html`) with summary statistics and a full cleaning log.
+- **Visual summaries**: bar charts comparing missing values and row counts before/after cleaning, distribution histograms, and a revenue-by-category breakdown — all generated automatically with matplotlib.
+- **Reusable & configurable**: the `DataCleaner` and `ReportGenerator` classes work on any tabular CSV/Excel dataset, not just the bundled sample.
+- **Notebook included**: `notebooks/exploration.ipynb` walks through the same pipeline step-by-step for exploration and teaching purposes.
 
 ## Expected Outcome
 
-Hands-on practice with predictive modeling, trend analysis, and data-driven
-forecasting — the same workflow used for sales forecasting, demand planning,
-and other business time-series problems.
+Understand data preprocessing, automation, and reporting efficiency: how to take raw, unreliable data and turn it into something trustworthy and presentable with a repeatable, auditable pipeline.
 
 ## Project Structure
 
 ```
-predictive-analytics-project/
+data-cleaning-reporting-automation/
 ├── data/
-│   └── historical_data.csv       # Synthetic daily time-series (auto-generated on first run)
+│   └── raw_sales_data.csv          # Sample messy dataset (auto-generated)
 ├── src/
-│   ├── generate_data.py          # Synthetic data generator (trend + seasonality + noise)
-│   ├── preprocessing.py          # Cleaning, feature engineering, train/test split
-│   ├── regression_model.py       # Linear Regression & Random Forest models
-│   ├── timeseries_model.py       # Custom Holt-Winters forecaster
-│   └── visualize.py              # Plotting helpers (saved to outputs/)
-├── outputs/                      # Generated charts (created after running main.py)
-├── main.py                       # End-to-end pipeline entry point
+│   ├── data_cleaner.py             # DataCleaner class: the cleaning pipeline
+│   ├── report_generator.py         # ReportGenerator class: HTML report + charts
+│   └── main.py                     # CLI entry point tying it all together
+├── notebooks/
+│   └── exploration.ipynb           # Step-by-step walkthrough notebook
+├── outputs/                        # Generated cleaned data, charts, and report.html
+├── generate_sample_data.py         # Script that generates the messy sample dataset
 ├── requirements.txt
 └── README.md
 ```
 
 ## Getting Started
 
-### 1. Clone and set up
+### 1. Clone and install dependencies
 
 ```bash
-git clone https://github.com/<your-username>/predictive-analytics-project.git
-cd predictive-analytics-project
-python3 -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
+git clone <your-repo-url>
+cd data-cleaning-reporting-automation
 pip install -r requirements.txt
 ```
 
-### 2. Run the pipeline
+### 2. Run the pipeline on the sample dataset
 
 ```bash
-python main.py
+python src/main.py --input data/raw_sales_data.csv --output outputs/
 ```
 
 This will:
-1. Generate a synthetic historical dataset (if `data/historical_data.csv` doesn't already exist)
-2. Clean the data and engineer features
-3. Train Linear Regression, Random Forest, and Holt-Winters models
-4. Print an evaluation table (MAE / RMSE / R²) to the console
-5. Save all charts to `outputs/`
+1. Load the raw dataset from `data/raw_sales_data.csv`
+2. Clean it (see the cleaning log printed to the console)
+3. Save the cleaned dataset to `outputs/cleaned_sales_data.csv`
+4. Generate `outputs/report.html` with charts and summary statistics
 
-### 3. Use your own data
+Open `outputs/report.html` in any browser to view the results.
 
-Replace `data/historical_data.csv` with your own dataset. It just needs two columns:
+### 3. Run it on your own data
 
-| date       | value |
-|------------|-------|
-| 2024-01-01 | 102.3 |
-| 2024-01-02 | 98.7  |
+```bash
+python src/main.py --input path/to/your_file.csv --output outputs/
+```
 
-Then re-run `python main.py`.
+You may need to adjust the column names passed into `cleaner.run(...)` inside `src/main.py` to match your dataset's schema (date columns, numeric columns, text/categorical columns).
 
-## Sample Output
+### 4. Explore interactively (optional)
 
-**Model comparison (MAE / RMSE):**
+```bash
+jupyter notebook notebooks/exploration.ipynb
+```
 
-![Model comparison](outputs/model_comparison.png)
+## How the Cleaning Pipeline Works
 
-**30-day future forecast:**
+The `DataCleaner` class (`src/data_cleaner.py`) applies these steps in order:
 
-![Future forecast](outputs/future_forecast.png)
+1. **Strip whitespace** from all text columns and column headers.
+2. **Standardize text casing** in categorical columns (e.g. Region, Category, SalesRep) so `"south"`, `"SOUTH"`, and `"South "` all become `"South"`.
+3. **Coerce numeric columns** to proper numeric types, turning invalid entries into `NaN` for cleanup.
+4. **Parse dates** from mixed formats into a single consistent datetime format.
+5. **Remove duplicate rows** (exact duplicates, or based on a subset of key columns).
+6. **Handle missing values automatically**:
+   - Numeric columns → filled with the column median
+   - Categorical columns → filled with the column mode
+   - Rows that are still more than 50% empty after imputation are dropped
+7. **Recompute derived columns** (e.g. `Revenue = Quantity × UnitPrice`) to guarantee internal consistency after cleaning.
 
-## Models Used
+Every action is logged in plain English (`cleaner.log`) so the whole process is auditable — this log is what powers the "Cleaning Actions Performed" section of the generated report.
 
-| Model | Type | Notes |
-|---|---|---|
-| Linear Regression | Regression | Baseline using time index, calendar, and lag features |
-| Random Forest | Regression | Captures non-linear patterns in the same features |
-| Holt-Winters | Time-series | Additive trend + weekly seasonality, implemented from scratch with numpy/pandas |
+## Automated Reporting
 
-## Tech Stack
+The `ReportGenerator` class (`src/report_generator.py`) produces:
 
-- Python 3.9+
-- pandas, numpy
-- scikit-learn (regression models & metrics)
-- matplotlib (visualization)
+- **`outputs/report.html`** — a self-contained report with:
+  - Summary stat cards (rows before/after, missing values before/after)
+  - The full cleaning log
+  - Embedded charts
+  - A full descriptive-statistics table of the cleaned data
+- **`outputs/row_count_comparison.png`** — raw vs. cleaned row counts
+- **`outputs/missing_values_comparison.png`** — missing values per column, before vs. after
+- **`outputs/numeric_distributions.png`** — histograms of each numeric column
+- **`outputs/revenue_by_category.png`** — total revenue broken down by category
+
+## Extending to Excel / Power BI
+
+This project is built around Python + pandas, but the same workflow maps directly onto other tools mentioned in the brief:
+
+- **Excel**: the cleaned CSV (`outputs/cleaned_sales_data.csv`) can be opened directly in Excel, or the cleaning logic can be reimplemented with Power Query (Get & Transform) using the same steps: trim, standardize case, parse dates, remove duplicates, fill/impute missing values.
+- **Power BI**: import `outputs/cleaned_sales_data.csv` as a data source and use Power Query's built-in transformations for cleaning; the charts in `outputs/report.html` can be recreated as Power BI visuals (bar charts, histograms) on top of the same cleaned dataset.
+
+## Sample Dataset
+
+`data/raw_sales_data.csv` is a synthetic sales dataset generated by `generate_sample_data.py`, intentionally seeded with:
+- ~5% duplicate rows
+- Missing values scattered across `Region`, `Category`, `Quantity`, `UnitPrice`, and `Revenue`
+- Inconsistent text casing and whitespace in categorical fields
+- Four different date formats mixed within the same column
+
+Regenerate it (with a different random seed, or after editing the generator) with:
+
+```bash
+python generate_sample_data.py
+```
 
 ## License
 
-MIT — feel free to use this as a template for your own forecasting projects.
+MIT — see [LICENSE](LICENSE).
