@@ -1,106 +1,131 @@
-# 📊 Sales & Revenue Analysis Dashboard
+# 🛍️ Customer Segmentation Project
 
-A fully interactive, browser-based sales analytics dashboard built with vanilla HTML, CSS, and JavaScript — no server or build step required.
+> Segment customers based on behaviour and demographics using KMeans clustering (scikit-learn).
 
-![Dashboard Preview](https://img.shields.io/badge/Status-Live-00d4aa?style=flat-square) ![HTML](https://img.shields.io/badge/HTML5-orange?style=flat-square) ![CSS](https://img.shields.io/badge/CSS3-blue?style=flat-square) ![JS](https://img.shields.io/badge/JavaScript-yellow?style=flat-square) ![Chart.js](https://img.shields.io/badge/Chart.js-4.4-pink?style=flat-square)
-
----
-
-## ✨ Features
-
-| Feature | Details |
-|---|---|
-| **KPI Cards** | Total Revenue, Total Orders, Avg. Order Value, Top Product |
-| **Revenue Trend** | Toggle between Line and Bar chart, per-month view |
-| **Category Breakdown** | Doughnut chart by product category |
-| **Top 5 Products** | Horizontal bar chart by revenue |
-| **Profit vs Revenue** | Monthly side-by-side comparison |
-| **Data Table** | Searchable, sortable, paginated (12 rows/page) |
-| **CSV Import** | Upload your own `.csv` file — auto-detects columns |
-| **CSV Export** | Download filtered data as CSV |
-| **Filters** | Filter by Quarter (Q1–Q4) and Category |
-| **Sample Data** | 56 rows across 4 quarters, 4 regions, 6 products |
+![Python](https://img.shields.io/badge/Python-3.9%2B-blue?logo=python)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange)
+![License](https://img.shields.io/badge/License-MIT-green)
 
 ---
 
-## 🚀 Getting Started
+## 📌 Project Overview
 
-### Option 1 — Open directly (no install needed)
-```bash
-git clone https://github.com/YOUR_USERNAME/sales-dashboard.git
-cd sales-dashboard
-# Just open index.html in your browser
-open index.html          # macOS
-start index.html         # Windows
-xdg-open index.html      # Linux
-```
+This project segments customers into distinct groups using **unsupervised machine learning (KMeans)**. Insights from segmentation help businesses tailor marketing strategies, improve retention, and personalise offers.
 
-### Option 2 — Live server (recommended for development)
-```bash
-# Using Python
-python -m http.server 8080
-
-# Or using Node.js
-npx serve .
-```
-Then visit `http://localhost:8080`
+**Key capabilities:**
+- Automated optimal cluster detection (Elbow + Silhouette methods)
+- Interactive Jupyter Notebook for full EDA → modelling → visualisation
+- Standalone Python script for quick pipeline execution
+- Rich visual outputs saved to `outputs/`
 
 ---
 
-## 📂 Project Structure
+## 📁 Project Structure
 
 ```
-sales-dashboard/
-├── index.html          # Main entry point
-├── css/
-│   └── style.css       # All styling (dark theme, responsive)
-├── js/
-│   └── dashboard.js    # Charts, filters, table, import/export logic
+customer-segmentation/
 ├── data/
-│   └── sample.js       # Built-in sample dataset (56 rows)
+│   └── customers.csv              # Generated dataset (500 customers)
+├── notebooks/
+│   └── Customer_Segmentation_Analysis.ipynb   # Full interactive notebook
+├── src/
+│   ├── generate_data.py           # Synthetic data generator
+│   └── segmentation.py            # Full ML pipeline
+├── outputs/                       # Auto-created: charts + CSVs
+├── docs/
+│   └── project_report.md          # Detailed write-up
+├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## 📁 CSV Import Format
+## 🚀 Quick Start
 
-Upload any `.csv` file — the dashboard auto-detects column names. Supported column aliases:
+### 1. Clone & install dependencies
+```bash
+git clone https://github.com/<your-username>/customer-segmentation.git
+cd customer-segmentation
+pip install -r requirements.txt
+```
 
-| Dashboard Field | Accepted CSV Column Names |
-|---|---|
-| Month | `month`, `Month`, `date`, `Date`, `period` |
-| Product | `product`, `Product`, `item`, `name` |
-| Category | `category`, `Category`, `type`, `segment` |
-| Region | `region`, `Region`, `area`, `location` |
-| Orders | `orders`, `Orders`, `quantity`, `units` |
-| Revenue | `revenue`, `Revenue`, `sales`, `amount` |
-| Profit | `profit`, `Profit`, `margin` |
+### 2. Generate the dataset
+```bash
+python src/generate_data.py
+```
 
-**Example CSV:**
-```csv
-month,product,category,region,orders,revenue,profit
-Jan,Widget A,Software,North,120,60000,24000
-Feb,Widget B,Hardware,South,85,42500,16000
+### 3. Run the full segmentation pipeline
+```bash
+python src/segmentation.py
+```
+
+### 4. Or explore interactively
+```bash
+jupyter notebook notebooks/Customer_Segmentation_Analysis.ipynb
 ```
 
 ---
 
-## 🛠 Tech Stack
+## 📊 Features Used
 
-- **Chart.js 4.4** — All charts (line, bar, doughnut)
-- **PapaParse 5.4** — CSV parsing
-- **Vanilla JS** — No frameworks, no build step
-- **CSS Variables** — Full dark theme, responsive layout
-
----
-
-## 📸 Screenshots
-
-> Load the sample data by clicking **"Load Sample"** to see all charts populated.
+| Feature | Description |
+|---|---|
+| `age` | Customer age |
+| `annual_income` | Yearly income ($) |
+| `annual_spending` | Yearly spending ($) |
+| `visit_frequency` | Store/site visits per year |
+| `online_purchases` | Online orders per year |
+| `loyalty_years` | Years as a customer |
 
 ---
 
-## 📝 License
+## 🔍 Methodology
+
+1. **Data Generation** — Synthetic dataset with realistic distributions
+2. **Preprocessing** — StandardScaler normalisation
+3. **Optimal k** — Elbow method (inertia) + Silhouette score
+4. **KMeans Clustering** — `sklearn.cluster.KMeans`
+5. **PCA** — 2D projection for visual inspection
+6. **Segment Profiling** — Mean feature values per cluster
+7. **Export** — Segmented CSV + summary table
+
+---
+
+## 📈 Output Visualisations
+
+| File | Description |
+|---|---|
+| `outputs/optimal_k.png` | Elbow + Silhouette curves |
+| `outputs/pca_clusters.png` | 2D PCA scatter plot |
+| `outputs/income_vs_spending.png` | Spending pattern by segment |
+| `outputs/feature_comparison.png` | Normalised feature bar chart |
+| `outputs/segment_distribution.png` | Pie chart of segment sizes |
+| `outputs/customers_segmented.csv` | Full dataset with segment labels |
+| `outputs/segment_summary.csv` | Mean stats per segment |
+
+---
+
+## 🧑‍💼 Segment Profiles (Example)
+
+| Segment | Income | Spending | Visits | Loyalty |
+|---|---|---|---|---|
+| Loyal High-Spenders | High | High | Frequent | Long |
+| Budget Shoppers | Low | Low | Occasional | Short |
+| Young Explorers | Medium | Medium | Frequent | Short |
+| Occasional Buyers | Medium | Low | Rare | Medium |
+
+---
+
+## 🛠️ Tech Stack
+
+- **Python 3.9+**
+- **scikit-learn** — KMeans, PCA, StandardScaler, silhouette_score
+- **pandas / numpy** — Data manipulation
+- **matplotlib / seaborn** — Visualisation
+- **Jupyter Notebook** — Interactive analysis
+
+---
+
+## 📄 License
 
 MIT — free to use, modify, and distribute.
